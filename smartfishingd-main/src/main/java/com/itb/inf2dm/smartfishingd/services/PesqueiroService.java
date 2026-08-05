@@ -1,19 +1,34 @@
 package com.itb.inf2dm.smartfishingd.services;
-import com.itb.inf2dm.smartfishingd.model.entity.Pesqueiro;
-import com.itb.inf2dm.smartfishingd.repository.PesqueiroRepository;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import com.itb.inf2dm.smartfishingd.model.entity.Pesqueiro;
+import com.itb.inf2dm.smartfishingd.model.entity.UsuarioPesqueiro;
+import com.itb.inf2dm.smartfishingd.repository.PesqueiroRepository;
+import com.itb.inf2dm.smartfishingd.repository.UsuarioPesqueiroRepository;
 @Service
 public class PesqueiroService {
+    @Autowired
+    
+private UsuarioPesqueiroRepository usuarioPesqueiroRepository;
+
     @Autowired
     private PesqueiroRepository pesqueiroRepository;
     public List<Pesqueiro> findAll() {return pesqueiroRepository.findAll();}
 
-    public Pesqueiro save(Pesqueiro pesqueiro) {
-        return pesqueiroRepository.save(pesqueiro);
-    }
+   public Pesqueiro save(Pesqueiro pesqueiro) {
+    Pesqueiro novoPesqueiro = pesqueiroRepository.save(pesqueiro);
+
+    UsuarioPesqueiro vinculo = new UsuarioPesqueiro();
+    vinculo.setusuarioId(pesqueiro.getUsuarioId());
+    vinculo.setpesqueiroId(novoPesqueiro.getId());
+    vinculo.setStatusUsuarioPesqueiro(true);
+    usuarioPesqueiroRepository.save(vinculo);
+
+    return novoPesqueiro;
+}
     public Pesqueiro update (Long id, Pesqueiro pesqueiro) {
     Pesqueiro pesqueiroExistente = findById(id);
     pesqueiroExistente.setNome(pesqueiro.getNome());
